@@ -1,162 +1,90 @@
 "use client";
+import Link from "next/link";
+import { inquiry } from "~/lib/artist";
+import { useState } from "react";
 import type { Item } from "~/lib/definitions";
-import { Button } from "./ui/button";
+import { artworkTitle, price } from "~/lib/catalogue";
 import { useCurrentUser } from "hooks/use-current-user";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import { Frame, Package, Shield, Truck } from "lucide-react";
-import { Card, CardContent } from "~/components/ui/card";
 
-export const dynamic = "force-dynamic";
-
-interface reqBody {
-  itemId: number;
-  userId: string;
-}
-
-interface CartItemAddedResponse {
-  message: string;
-  cartId: number;
-  itemId: number;
-}
-
-export default function FullItemText(props: { item: Item }) {
+export default function FullItemText({ item }: { item: Item }) {
   const user = useCurrentUser();
-  const item = props.item;
-  const router = useRouter();
-
-  const handleBuyClick = () => {
-    router.push(`/purchase/${item.id}`);
-    setTimeout(() => {
-      window.location.reload();
-    }, 1000);
-  };
-
-  const reqBody: reqBody = {
-    itemId: item.id,
-    userId: user?.id ?? "",
-  };
-
-  const onClick = async () => {
+  const [status, setStatus] = useState<"idle" | "pending" | "added" | "failed">(
+    "idle",
+  );
+  async function add() {
+    if (!user?.id) return;
+    setStatus("pending");
     try {
       const response = await fetch("/api/cart/add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(reqBody),
+        body: JSON.stringify({ itemId: item.id, userId: user.id }),
       });
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status} - ${response.statusText}`);
-      }
-      const data = (await response.json()) as CartItemAddedResponse;
-      toast.success("Item added to cart!");
-    } catch (error) {
-      console.error("Failed to add item to cart:", error);
-      toast.error("Failed to add item to cart. Log In");
+      setStatus(response.ok ? "added" : "failed");
+    } catch {
+      setStatus("failed");
     }
-  };
-
+  }
   return (
-    <div className="mt-6 flex w-full flex-col space-y-6 md:mt-0 md:w-1/2 md:items-start lg:w-1/2">
-      <div className="m-6 flex flex-grow flex-col text-zinc-600">
-        {item.name.toLowerCase() === "no title" ? (
-          <h1 className="my-3 text-3xl font-bold text-gray-400">{item.name}</h1>
-        ) : (
-          <h1 className="my-3 text-3xl font-bold">{item.name}</h1>
+    <div className="min-w-0 break-words">
+      <h1 className="work-title">{artworkTitle(item)}</h1>
+      <p className="mt-3">Aurora Khokhliuk</p>
+      {item.description &&
+        item.description.toLowerCase() !== "no description" && (
+          <p className="mt-6 whitespace-pre-line">{item.description}</p>
         )}
-
-        {/* Artist Info */}
-        <div className="mb-6">
-          <p className="text-sm text-gray-500">Artist</p>
-          <p className="text-lg font-medium">Khokhliuk Avrora</p>
-        </div>
-
-        {/* Artwork Details */}
-        <div className="mb-6 space-y-4">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-800">
-              About the Artwork
-            </h2>
-            <p className="my-2 text-lg">{item.description}</p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-sm text-gray-500">Medium</p>
-              <p className="text-md">{item.medium || "N/A"}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Dimensions</p>
-              <p className="text-md">
-                {item.dimensions || "Contact for details"}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Year</p>
-              <p className="text-md">{item.year || "N/A"}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Style</p>
-              <p className="text-md">{item.style || "N/A"}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Shipping & Authentication */}
-        
-
-        <p className="text-md my-4 text-gray-500">
-          If you have any questions or need further information about this
-          painting, please don&apos;t hesitate to contact me.
-        </p>
+      <div className="my-8 grid gap-3 border-t pt-6">
+        {item.userId ? (
+          <p>Sold</p>
+        ) : (
+          <>
+            <p className="mb-3 text-xl">{price(item)}</p>
+            {process.env.CHECKOUT_ENABLED === "true" ? (
+              <Link
+                className="action"
+                href={
+                  user?.id
+                    ? `/purchase/${item.id}`
+                    : `/auth/login?artwork=${item.id}`
+                }
+              >
+                {user?.id ? "Buy now" : "Log in to buy or add to cart"}
+              </Link>
+            ) : (
+              <a className="action" href={inquiry(artworkTitle(item))}>
+                Inquire by email
+              </a>
+            )}
+            {!user?.id &&
+            process.env.CHECKOUT_ENABLED === "true" ? null : !user?.id ? (
+              <Link
+                className="border py-3 text-center"
+                href={`/auth/login?artwork=${item.id}`}
+              >
+                Log in to save to cart
+              </Link>
+            ) : status === "added" ? (
+              <Link className="border py-3 text-center" href="/cart">
+                View cart
+              </Link>
+            ) : (
+              <button
+                className="border py-3 hover:border-current"
+                disabled={status === "pending"}
+                onClick={add}
+              >
+                {status === "pending" ? "Adding…" : "Add to cart"}
+              </button>
+            )}
+            {status === "failed" && (
+              <p role="alert">Couldn’t add this work. Please try again.</p>
+            )}
+          </>
+        )}
       </div>
-
-      {/* Price and Purchase Section */}
-      <div className="mx-auto mt-auto w-[90%]">
-        <div className="mb-4 flex items-center justify-between">
-          <p className="text-lg text-gray-600">Price</p>
-          <p className="text-2xl font-semibold">zł {item.price}</p>
-        </div>
-        <div className="mb-6 flex flex-col space-y-3">
-          <Button
-            onClick={onClick}
-            variant="secondary"
-            size="lg"
-            className="w-full rounded-md border px-4 py-2 text-lg font-medium text-black hover:bg-gray-200"
-          >
-            Add to Cart
-          </Button>
-          <Button
-            onClick={handleBuyClick}
-            size="lg"
-            className="w-full rounded-md border bg-button_initial px-6 py-3 text-lg font-semibold hover:bg-button_onhover"
-          >
-            Buy Now
-          </Button>
-          
-          <Card className="mb-6">
-            <CardContent className="pt-6">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex items-center gap-2">
-                  <Shield className="h-5 w-5 text-gray-600" />
-                  <span className="text-sm">Certificate of Authenticity</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Package className="h-5 w-5 text-gray-600" />
-                  <span className="text-sm">Secure Packaging</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Truck className="h-5 w-5 text-gray-600" />
-                  <span className="text-sm">Insured Shipping</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Frame className="h-5 w-5 text-gray-600" />
-                  <span className="text-sm">Ready to Hang</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      <Link className="line" href="/contact">
+        More contact options
+      </Link>
     </div>
   );
 }

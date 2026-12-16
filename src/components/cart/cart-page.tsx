@@ -1,138 +1,87 @@
 "use client";
-
-import { useEffect, useState, useCallback } from "react";
-import type { CartItemData, Item } from "~/lib/definitions";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Spinner from "../spinner";
+import { toast } from "sonner";
+import type { CartItemData, Item } from "~/lib/definitions";
 import CartItem from "./cart-item";
 
-export const dynamic = "force-dynamic";
-
 export default function CartItems({ userId }: { userId: string }) {
-  const [cartState, setCartState] = useState<{
-    items: CartItemData[];
-    itemDetails: Item[];
-    loading: boolean;
-  }>({
-    items: [],
-    itemDetails: [],
-    loading: true,
-  });
   const router = useRouter();
-
-  const fetchCartItems = useCallback(async () => {
-    try {
-      const response = await fetch("/api/cart/items", {
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function post<T>(path: string, body: object) {
+      const response = await fetch(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId }),
+        body: JSON.stringify(body),
+        signal: controller.signal,
       });
-
-      if (!response.ok) throw new Error("Failed to fetch cart items");
-      return (await response.json()) as CartItemData[];
-    } catch (error) {
-      console.error(error);
-      return [];
+      if (!response.ok) throw new Error();
+      return (await response.json()) as T;
     }
+    async function load() {
+      try {
+        const cart = await post<CartItemData[] | null>("/api/cart/items", {
+          userId,
+        });
+        const works = await Promise.all(
+          (cart ?? []).map(({ itemId }) =>
+            post<Item>("/api/cart/item", { itemId }),
+          ),
+        );
+        setItems(works);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+    void load();
+    return () => controller.abort();
   }, [userId]);
-
-  const fetchItemDetails = useCallback(async (cartItems: CartItemData[]) => {
-    if (!cartItems.length) return [];
-
-    try {
-      const responses = await Promise.all(
-        cartItems.map((item) =>
-          fetch("/api/cart/item", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ itemId: item.itemId }),
-          }),
-        ),
-      );
-
-      const data = await Promise.all(
-        responses.map(async (response) => {
-          if (!response.ok) throw new Error("Failed to fetch item details");
-          const result = (await response.json()) as Item[];
-          return Array.isArray(result) ? result : [result];
-        }),
-      );
-
-      return data.flat();
-    } catch (error) {
-      console.error(error);
-      return [];
-    }
-  }, []);
-
-  const handleRemove = async (itemId: number) => {
+  async function remove(itemId: number) {
     try {
       const response = await fetch("/api/cart/delete", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ itemId, userId }),
       });
-
-      if (!response.ok) throw new Error("Failed to delete item from cart");
-
-      setCartState((prev) => ({
-        ...prev,
-        items: prev.items.filter((item) => item.itemId !== itemId),
-        itemDetails: prev.itemDetails.filter((item) => item.id !== itemId),
-      }));
-    } catch (error) {
-      console.error(error);
+      if (!response.ok) throw new Error();
+      setItems((prev) => prev?.filter((item) => item.id !== itemId) ?? null);
+    } catch {
+      toast.error("Couldn’t remove the artwork. Try again.");
     }
-  };
-
-  useEffect(() => {
-    const initializeCart = async () => {
-      setCartState((prev) => ({ ...prev, loading: true }));
-      const cartItems = await fetchCartItems();
-      const itemDetails = await fetchItemDetails(cartItems);
-
-      setCartState({
-        items: cartItems,
-        itemDetails,
-        loading: false,
-      });
-    };
-
-    void initializeCart();
-  }, [fetchCartItems, fetchItemDetails]);
-
-  if (cartState.loading) {
-    return (
-      <div className="mt-28 flex flex-col items-center">
-        <Spinner />
-        <p className="mt-4 text-lg text-gray-700">Loading...</p>
-      </div>
-    );
   }
-
-  if (!cartState.itemDetails.length) {
+  if (failed)
     return (
-      <div className="flex flex-col justify-center pt-16 text-center">
-        <h1 className="text-2xl">No items</h1>
-        <div className="flex justify-center">
-          <p className="w-fit text-xl">
-            Add some by clicking &quot;Add to cart&quot; in our shop page
-          </p>
-        </div>
-      </div>
+      <p role="alert">
+        Couldn’t load your cart.{" "}
+        <a href="/cart" className="line">
+          Try again
+        </a>
+      </p>
     );
-  }
-
+  if (!items) return <p role="status">Loading cart…</p>;
+  if (!items.length)
+    return (
+      <>
+        <p className="mb-6 text-xl">Your cart is empty.</p>
+        <Link className="action" href="/store">
+          Browse artworks
+        </Link>
+      </>
+    );
   return (
-    <div className="flex flex-col space-y-4">
-      {cartState.itemDetails.map((item) => (
+    <>
+      {items.map((item) => (
         <CartItem
           key={item.id}
           item={item}
-          onRemove={handleRemove}
+          onRemove={remove}
           onBuy={() => router.push(`/purchase/${item.id}`)}
         />
       ))}
-    </div>
+    </>
   );
 }

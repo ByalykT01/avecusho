@@ -7,7 +7,7 @@ interface RemoveButtonProps {
 export function RemoveButton({ onClick }: RemoveButtonProps) {
   return (
     <Button
-      className="w-full rounded-md px-4 py-2 text-lg font-medium text-black hover:bg-gray-200"
+      className="w-full bg-transparent underline underline-offset-4"
       variant="secondary"
       onClick={onClick}
     >

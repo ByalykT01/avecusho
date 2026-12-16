@@ -1,33 +1,30 @@
 "use client";
-
-import { type ElementRef, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 
 export function Modal({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const dialogRef = useRef<ElementRef<"dialog">>(null);
-  const [isOpen, setIsOpen] = useState(false);
-
+  const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!dialogRef.current?.open) {
-      dialogRef.current?.showModal();
-      setIsOpen(true); // Set isOpen to true when modal is shown
-    }
+    ref.current?.showModal();
   }, []);
-
-  function onDismiss() {
-    router.back();
-  }
-
-  return createPortal(
+  return (
     <dialog
-      ref={dialogRef}
-      className={`fixed inset-0 h-screen w-screen bg-zinc-300/30 transition-all duration-500 ease-in-out ${isOpen ? "backdrop-blur-sm" : "backdrop-blur-none"}`}      
-      onClose={onDismiss}
+      aria-label="Artwork details"
+      className="viewer"
+      ref={ref}
+      onClose={() => router.back()}
+      onClick={(event) => {
+        if (event.target === ref.current) ref.current.close();
+      }}
     >
+      <div className="sticky top-0 z-10 flex justify-end bg-background px-2 py-1">
+        <button aria-label="Close artwork" onClick={() => ref.current?.close()}>
+          <X />
+        </button>
+      </div>
       {children}
-    </dialog>,
-    document.getElementById("modal-root")!,
+    </dialog>
   );
 }

@@ -1,113 +1,73 @@
 "use client";
-
-import { useEffect, useState, useCallback, memo } from "react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import type { Item } from "~/lib/definitions";
+import { artworkAlt } from "~/lib/catalogue";
 import FullItemText from "./item-page-text";
-import Spinner from "./spinner";
-
-const LoadingSpinner = () => (
-  <div className="flex h-full w-full items-center justify-center">
-    <Spinner/>
-  </div>
-);
-
-// Separate error component
-const ErrorMessage = ({ message }: { message: string }) => (
-  <div className="flex h-full w-full items-center justify-center">
-    <p className="text-red-500 text-center rounded-lg bg-red-50 p-4">{message}</p>
-  </div>
-);
-
-// Memoized image component to prevent unnecessary re-renders
-const ItemImage = memo(({ url, onLoadComplete }: { url: string; onLoadComplete: () => void }) => (
-  <Image
-    src={url}
-    width={0}
-    height={0}
-    sizes="(max-width: 768px) 90vw, (max-width: 1200px) 50vw, 33vw"
-    priority={true}
-    onLoad={onLoadComplete}
-    alt="Item image"
-    className="mt-5 h-auto w-full max-w-[500px] object-cover shadow-[0_8px_30px_rgb(0,0,0,0.12)]"
-  />
-));
-
-ItemImage.displayName = 'ItemImage';
-
-// Custom hook for fetching item data
-const useItemData = (itemId: number) => {
-  const [state, setState] = useState<{
-    item: Item | null;
-    loading: boolean;
-    error: string | null;
-  }>({
-    item: null,
-    loading: true,
-    error: null,
-  });
-
-  useEffect(() => {
-    const fetchItem = async () => {
-      try {
-        const res = await fetch("/api/items/oneitem", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ itemId }),
-        });
-
-        if (!res.ok) {
-          throw new Error(`Error ${res.status}: ${res.statusText}`);
-        }
-
-        const fetchedItem = (await res.json()) as Item;
-        setState(prev => ({ ...prev, item: fetchedItem, loading: false }));
-      } catch (err) {
-        setState(prev => ({
-          ...prev,
-          loading: false,
-          error: err instanceof Error ? err.message : "An unknown error occurred",
-        }));
-      }
-    };
-
-    void fetchItem();
-  }, [itemId]);
-
-  return state;
-};
 
 export default function FullItemImageView({ id }: { id: number }) {
-  const { item, loading, error } = useItemData(id);
-  const [imageLoaded, setImageLoaded] = useState(false);
-
-  const handleImageLoad = useCallback(() => {
-    setImageLoaded(true);
-  }, []);
-
-  if (loading) return <LoadingSpinner />;
-  if (error) return <ErrorMessage message={error} />;
-  if (!item) return <ErrorMessage message="No item data found" />;
-
+  const [item, setItem] = useState<Item | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const response = await fetch("/api/items/oneitem", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ itemId: id }),
+        });
+        if (!response.ok) throw new Error();
+        const work = (await response.json()) as Item;
+        if (active) setItem(work);
+      } catch {
+        if (active) setFailed(true);
+      }
+    }
+    setFailed(false);
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  if (failed)
+    return (
+      <p role="alert" className="p-12">
+        This artwork couldn’t be loaded.{" "}
+        <a className="line" href={`/items/${id}`}>
+          Try again
+        </a>
+      </p>
+    );
+  if (item?.id !== id)
+    return (
+      <p role="status" className="p-12">
+        Loading artwork…
+      </p>
+    );
   return (
-    <div
-      className={`flex h-full w-full transition-opacity duration-500 ease-in-out ${
-        imageLoaded ? 'opacity-100' : 'opacity-0'
-      }`}
-    >
-      <div className="m-auto flex h-[90%] w-[90%] flex-col overflow-y-auto rounded-lg bg-zinc-50 md:flex-row lg:flex-row">
-        <Link
-          href={item.url}
-          className="mx-auto flex-col my-4 flex w-[90%] items-center justify-center md:w-1/2 lg:w-1/3"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <ItemImage url={item.url} onLoadComplete={handleImageLoad} />
-          <p className="mt-2">Click here</p>
-        </Link>
-        <FullItemText item={item} />
-      </div>
-    </div>
+    <article className="mx-auto grid max-w-6xl items-center gap-8 px-6 pb-10 md:grid-cols-2 md:gap-14 md:px-12">
+      <a
+        href={item.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-center text-sm"
+      >
+        <Image
+          priority
+          width={900}
+          height={1100}
+          sizes="(max-width:768px) 90vw, 48vw"
+          src={item.url}
+          alt={artworkAlt(item)}
+          className="mb-4 h-auto max-h-[58dvh] w-full object-contain md:max-h-[68dvh]"
+        />
+        <span className="line">
+          View full size <ArrowUpRight size={16} className="inline" />
+        </span>
+      </a>
+      <FullItemText key={id} item={item} />
+    </article>
   );
 }

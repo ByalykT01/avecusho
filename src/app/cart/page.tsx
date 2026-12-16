@@ -10,11 +10,9 @@ export default async function CartPage() {
   }
 
   return (
-    <main className="mx-auto flex w-[90%] flex-col">
-      <h1 className="relative mb-10 text-center text-4xl font-bold text-gray-800">
-        Cart
-      </h1>
+    <section className="shell max-w-5xl py-12">
+      <h1 className="title mb-10">Cart</h1>
       <CartItems userId={userId} />
-    </main>
+    </section>
   );
 }

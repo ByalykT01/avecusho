@@ -1,9 +1,10 @@
 "use client";
+import { inquiry } from "~/lib/artist";
 import Image from "next/image";
 import type { Item } from "~/lib/definitions";
 import { BuyButton } from "./buy-button";
 import { RemoveButton } from "./remove-button";
-import { useState } from "react";
+import { artworkTitle, price } from "~/lib/catalogue";
 
 interface CartItemProps {
   item: Item;
@@ -12,46 +13,34 @@ interface CartItemProps {
 }
 
 const CartItem = ({ item, onRemove, onBuy }: CartItemProps) => {
-  const [imageLoaded, setImageLoaded] = useState(false);
-
-  const defaultImage = "/public/avecusho.svg";
-
   return (
-    <div
-      className={`transition-opacity duration-500 ease-in-out ${imageLoaded ? "opacity-100" : "opacity-0"}`}
-    >
-      <div className="flex w-full flex-col items-start justify-between rounded-lg bg-white p-4 shadow-lg transition-transform duration-200 hover:shadow-xl md:flex-row md:items-center">
-        <div className="mb-4 flex w-full items-center justify-center md:mb-0 md:w-auto">
-          <a href={`/items/${item.id}`}>
-            <div className="relative h-60 w-60 md:h-40 md:w-40">
-              <Image
-                fill
-                className="object-cover"
-                src={item?.url ?? defaultImage}
-                alt={item?.name ?? "Product image"}
-                loading="lazy"
-                onLoad={() => setImageLoaded(true)}
-              />
-            </div>
-          </a>
-        </div>
-
-        <div className="flex w-full flex-grow flex-col space-y-2 text-center md:ml-5 md:w-auto md:text-left">
-          <h3 className="text-base font-semibold text-gray-800 md:text-lg">
-            {item?.name}
-          </h3>
-          <p className="text-lg font-bold text-gray-900 md:text-xl">
-            {item?.price} PLN
-          </p>
-        </div>
-
-        <div className="mt-4 flex w-full flex-col space-y-2 md:ml-4 md:mt-0 md:w-auto">
-          <BuyButton onClick={onBuy} />
-          <RemoveButton onClick={() => onRemove(item.id)} />
-        </div>
+    <article className="flex flex-wrap items-center gap-6 border-t py-6">
+      <a href={`/items/${item.id}`}>
+        <Image
+          width={120}
+          height={150}
+          className="h-36 w-28 object-contain"
+          src={item.url}
+          alt={artworkTitle(item)}
+        />
+      </a>
+      <div className="flex-1">
+        <h2 className="text-xl">{artworkTitle(item)}</h2>
+        <p>{price(item)}</p>
       </div>
-    </div>
+      <div className="grid w-full grid-cols-2 gap-3 sm:w-auto sm:grid-cols-1">
+        {item.userId ? (
+          <p>Sold</p>
+        ) : process.env.CHECKOUT_ENABLED === "true" ? (
+          <BuyButton onClick={onBuy} />
+        ) : (
+          <a className="action" href={inquiry(artworkTitle(item))}>
+            Inquire by email
+          </a>
+        )}
+        <RemoveButton onClick={() => onRemove(item.id)} />
+      </div>
+    </article>
   );
 };
-
 export default CartItem;
