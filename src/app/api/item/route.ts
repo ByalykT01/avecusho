@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getOneItem } from "~/server/queries";
+import { artworkTitle } from "~/lib/catalogue";
 import Stripe from "stripe";
 
 function getStripe() {
@@ -23,13 +24,19 @@ export async function POST(req: NextRequest) {
     if (!foundItem) {
       return NextResponse.json(
         { message: "Item not found in db" },
-        { status: 404 }, 
+        { status: 404 },
       );
     }
     const stripe = getStripe();
-    const products = await stripe.products.list();
+    if (foundItem.userId)
+      return NextResponse.json({ message: "Sold" }, { status: 409 });
+    const amount = Math.round(Number(foundItem.price) * 100);
+    const products = await stripe.products.list({ active: true, limit: 100 });
     const existingProduct = products.data.find(
-      (product) => product.name === foundItem.name,
+      (product) =>
+        product.metadata.itemId === String(foundItem.id) &&
+        product.metadata.amountPLN === String(amount) &&
+        product.name === artworkTitle(foundItem),
     );
 
     if (existingProduct) {
@@ -38,14 +45,20 @@ export async function POST(req: NextRequest) {
     }
 
     // If the product doesn't exist, create a new one
-    const itemNumPriceInCents: number = +foundItem.price * 100;
+
     const newProduct = await stripe.products.create({
-      name: foundItem.name,
-      description: foundItem.description,
-      images: [foundItem.url],
+      name: artworkTitle(foundItem),
+      metadata: { itemId: String(foundItem.id), amountPLN: String(amount) },
+      description:
+        foundItem.description && foundItem.description !== "No description"
+          ? foundItem.description
+          : undefined,
+      images: foundItem.url.startsWith("https://")
+        ? [foundItem.url]
+        : undefined,
       default_price_data: {
         currency: "pln",
-        unit_amount: itemNumPriceInCents,
+        unit_amount: amount,
       },
     });
 
