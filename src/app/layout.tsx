@@ -11,7 +11,8 @@ import Footer from "~/components/nav/footer";
 
 export const metadata: Metadata = {
   title: "Avecusho",
-  description: "Genius artist's store",
+  description:
+    "Artwork by Aurora Khokhliuk, a Ukrainian artist based in Poland.",
   icons: [{ rel: "icon", url: "/avecusho.svg" }],
 };
 
@@ -21,23 +22,20 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode; modal: React.ReactNode }>) {
   const session = await auth();
   return (
-    <SessionProvider session={session}>
-      {/*<ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">*/}
-      <CSPostHogProvider>
-      <html lang="en" className="font-helvetica">
+    <CSPostHogProvider>
+      <html lang="en">
         <body className="flex min-h-screen flex-col">
-          <TopNav />
-          <main className="flex flex-1">
-            <Toaster />
-            {children}
-            {modal}
-          </main>
-          <Footer />
-          <div id="modal-root" />
+          <SessionProvider key={session?.user?.id ?? "guest"} session={session}>
+            <TopNav />
+            <main className="flex flex-1">
+              <Toaster />
+              {children}
+              {modal}
+            </main>
+            <Footer />
+          </SessionProvider>
         </body>
       </html>
-      </CSPostHogProvider>
-      {/*</ThemeProvider>*/}
-    </SessionProvider>
+    </CSPostHogProvider>
   );
 }

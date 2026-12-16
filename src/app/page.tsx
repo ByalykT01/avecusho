@@ -1,70 +1,79 @@
-"use client";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import Portfolio from "~/components/portfolio";
+import works from "~/lib/works.json";
+import styles from "./page.module.css";
+
+const featured = works.find((work) => work.id === 26)!;
 
 export default function MainPage() {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(true);
-    }, 100);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
-
   return (
-    <section className="mx-auto max-w-5xl px-4 md:px-8">
-      <h1
-        className={`relative mb-10 text-center text-4xl font-bold text-gray-800 transition-opacity duration-500 ease-in-out ${
-          isVisible ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        About Me
-      </h1>
-      <div
-        className={`flex flex-col gap-12 transition-opacity duration-500 ease-in-out md:flex-row md:items-center md:space-x-8 ${
-          isVisible ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        <div className="flex items-center justify-center md:w-2/5">
-          <Image
-            src="https://utfs.io/f/9p4lEQTK2OGEPcfXiRAs54VUcnKfbMWItD8GdHNET6Zxzh7l"
-            alt="Artist Photo"
-            width={600}
-            height={800}
-            className="w-3/4 rounded-lg object-cover shadow-lg md:w-full"
-          />
+    <div className="shell">
+      <section className={styles.opening} aria-labelledby="artist-name">
+        <div className={styles.heading}>
+          <h1 id="artist-name">Aurora Khokhliuk</h1>
+          <div>
+            <p>Ukrainian artist based in Poland</p>
+            <Link href="/store" className={styles.link}>
+              Browse available works <ArrowRight size={19} />
+            </Link>
+          </div>
         </div>
-        <div
-          className={`text-lg leading-relaxed text-gray-700 transition-opacity duration-500 ease-in-out md:w-1/2 ${
-            isVisible ? "opacity-100" : "opacity-0"
-          }`}
+        <Link
+          className={styles.feature}
+          href={`/items/${featured.id}`}
+          scroll={false}
         >
-          <p className="mb-6">
-            My name is Aurora Khokhliuk and I am an artist from Kyiv, Ukraine,
-            currently living and creating in Poland. My work spans various
-            techniques, with watercolor paints, charcoal, ink, and graphite
-            being my most frequently used mediums. In addition to graphic arts,
-            I also work with sculpture, where I strive to convey metaphysical
-            concepts through physical form.
+          <figure>
+            <div className={styles.detail}>
+              <Image
+                priority
+                src={`/gallery/${featured.id}.jpg`}
+                alt={featured.alt}
+                fill
+                sizes="(max-width:760px) 90vw, (max-width:1500px) 88vw, 1320px"
+                quality={92}
+              />
+            </div>
+            <figcaption>
+              <span>
+                <em>{featured.title}</em> (detail)
+              </span>
+              <span>
+                View full work <ArrowUpRight size={17} />
+              </span>
+            </figcaption>
+          </figure>
+        </Link>
+      </section>
+      <Portfolio />
+      <section className={styles.artist} id="about">
+        <Image
+          src="/gallery/artist.webp"
+          alt="Aurora Khokhliuk"
+          width={1200}
+          height={1500}
+          sizes="(max-width:760px) 90vw, 34vw"
+        />
+        <div>
+          <h2>About the artist</h2>
+          <p>
+            I’m from Kyiv, Ukraine, and now live and work in Poland. I draw in
+            charcoal, ink and graphite, paint in watercolor, and make
+            sculptures.
           </p>
-          <p className="mb-6">
-            My art is deeply connected to my belief that material art holds
-            significantly greater value. I believe that the true power of a
-            piece lies in its physical form, something that can be felt and
-            interacted with in real space. In my creative process, I experiment
-            with contrasts and material interactions, exploring the
-            possibilities of artistic expression through texture and form.
+          <p>
+            I’m drawn to the physical presence of art, to the way a surface
+            feels and how a piece changes as you move around it. In sculpture, I
+            try to give physical form to metaphysical ideas.
           </p>
-          <p className="mb-6">
-            I actively participate in exhibitions throughout Poland, showcasing
-            both my graphic and sculptural works. Feel free to explore my
-            gallery or contact me if you&apos;d like to learn more about my art!
-          </p>
+          <p>I exhibit my drawings and sculptures throughout Poland.</p>
+          <Link className={styles.link} href="/contact">
+            Get in touch <ArrowRight size={19} />
+          </Link>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

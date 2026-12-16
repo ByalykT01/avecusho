@@ -1,24 +1,19 @@
-"use client";
-import Link from "next/link";
-import { FaTelegramPlane } from "react-icons/fa";
-import { FaInstagram } from "react-icons/fa";
-import { MdAlternateEmail } from "react-icons/md";
-
+import { channels } from "~/lib/artist";
 export default function Footer() {
   return (
-    <footer className="mt-8 pb-3 pt-3">
-      <nav>
-        <div className="mx-auto flex max-w-screen-xl justify-center py-3">
-          <Link href="https://t.me/avecushoz">
-            <FaTelegramPlane className="mx-3 h-7 w-7" />
-          </Link>
-          <Link href="https://www.instagram.com/avecusho/">
-            <FaInstagram className="mx-3 h-7 w-7" />
-          </Link>
-          <Link href="mailto:hohliykaurora2008@gmail.com">
-            <MdAlternateEmail className="mx-3 h-7 w-7" />
-          </Link>
-        </div>
+    <footer className="shell flex flex-wrap items-center justify-between gap-5 border-t py-8 text-sm">
+      <span>© {new Date().getFullYear()} Aurora Khokhliuk</span>
+      <nav aria-label="Social and email" className="flex gap-6">
+        {channels.map(({ label, href, value }) => (
+          <a
+            key={label}
+            href={href}
+            title={value}
+            aria-label={label + " " + value}
+          >
+            {label}
+          </a>
+        ))}
       </nav>
     </footer>
   );

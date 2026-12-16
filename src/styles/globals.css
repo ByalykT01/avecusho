@@ -2,46 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
-dialog {
-  max-width: 100vw;
-  max-height: 100vh;
-}
-
-@font-face {
-  font-family: "Helvetica";
-  src: url("../../public/fonts/HelveticaNeueMedium.otf");
-
-  font-family: "Helvetica Thin";
-  src: url("../../public/fonts/HelveticaNeueThin.otf");
-}
-
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --background: 214 49% 96%;
+    --foreground: 222 56% 16%;
     --card: 0 0% 100%;
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
+    --primary: 225 70% 41%;
     --primary-foreground: 0 0% 98%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
     --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted-foreground: 217 26% 38%;
     --accent: 240 4.8% 95.9%;
     --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 232 67% 34%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
+    --border: 216 29% 78%;
+    --input: 218 28% 66%;
     --ring: 240 10% 3.9%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --radius: 0.125rem;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -52,13 +39,13 @@ dialog {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    --background: 214 49% 96%;
+    --foreground: 222 56% 16%;
     --card: 240 10% 3.9%;
     --card-foreground: 0 0% 98%;
     --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
+    --primary: 225 70% 41%;
     --primary-foreground: 240 5.9% 10%;
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
@@ -66,9 +53,9 @@ dialog {
     --muted-foreground: 240 5% 64.9%;
     --accent: 240 3.7% 15.9%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 217 79% 74%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
+    --border: 216 29% 78%;
     --input: 240 3.7% 15.9%;
     --ring: 240 4.9% 83.9%;
     --chart-1: 220 70% 50%;
@@ -92,11 +79,473 @@ dialog {
     @apply border-border;
   }
   body {
-    @apply bg-[#ecf3f3] text-foreground;
+    @apply bg-background text-foreground;
   }
 }
 
 dialog:modal {
   max-width: 100vw;
   max-height: 100vh;
+}
+@font-face {
+  font-family: Catalogue;
+  src: url(/fonts/Cormorant.ttf);
+  font-display: swap;
+}
+@font-face {
+  font-family: Catalogue;
+  font-style: italic;
+  src: url(/fonts/CormorantItalic.ttf);
+  font-display: swap;
+}
+@font-face {
+  font-family: Neue;
+  src: url(/fonts/HelveticaNeueRoman.otf);
+  font-display: swap;
+}
+body {
+  font:
+    16px/1.5 Neue,
+    Arial,
+    sans-serif;
+}
+.shell {
+  width: min(88%, 1320px);
+  margin-inline: auto;
+}
+.mast {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 90px;
+  border-bottom: 1px solid hsl(var(--border));
+  font-size: 15px;
+}
+.mast > div {
+  justify-self: end;
+}
+.mast nav {
+  display: flex;
+  gap: clamp(28px, 4vw, 70px);
+}
+.brand,
+.intro h1,
+.portfolio h2,
+.title,
+.work-title {
+  font:
+    normal clamp(40px, 4vw, 60px) / 1 Catalogue,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 34px;
+  width: max-content;
+}
+.stamp {
+  width: 46px;
+  height: 46px;
+  background: hsl(var(--primary));
+  mask: url(/avecusho.png) center / contain no-repeat;
+  margin-left: -7px;
+}
+.mast a:not(.brand):hover,
+.mast button:hover,
+footer a:hover,
+.line:hover,
+.portfolio button:hover,
+.channels a:hover,
+.mast [aria-current] {
+  color: hsl(var(--primary));
+}
+.mast [aria-current],
+.line {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+.intro {
+  display: grid;
+  grid-template-columns: 51% 49%;
+  align-items: center;
+  padding: clamp(44px, 4vw, 64px) 4% clamp(54px, 5vw, 76px);
+}
+.intro h1 {
+  font-size: min(8.7vw, 6rem);
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  margin-left: -0.035em;
+}
+.copy p {
+  max-width: 39ch;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.55;
+  margin: 32px 0;
+  color: #374964;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  background: hsl(var(--primary));
+  color: white;
+  padding: 15px 25px;
+  font-size: 15px;
+}
+.action:hover {
+  background: #132f76;
+}
+.portrait {
+  width: min(80%, 416px);
+  justify-self: end;
+  position: relative;
+}
+.portrait > img:first-child {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.portfolio {
+  border-top: 1px solid hsl(var(--border));
+  padding: 36px 0 64px;
+}
+.portfolio button[aria-label],
+.viewer button {
+  padding: 10px;
+}
+.portfolio svg {
+  stroke-width: 1.3;
+  width: 28px;
+  height: 28px;
+}
+.works {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 6vw) / 4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  gap: 2vw;
+  margin-top: 30px;
+}
+.works img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.works button {
+  align-self: start;
+  text-align: left;
+  scroll-snap-align: start;
+}
+.works button:focus-visible {
+  outline-offset: -3px;
+}
+.works button span,
+.caption h2,
+.portfolio dialog .caption span {
+  display: block;
+  font:
+    500 clamp(22px, 1.9vw, 30px) / 1.12 Catalogue,
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+.works button span {
+  margin-top: 14px;
+}
+.works button:hover span,
+.listing:hover h2 {
+  color: hsl(var(--primary));
+}
+
+dialog {
+  background: hsl(var(--background));
+  color: inherit;
+  margin: auto;
+  padding: 16px;
+  width: min(95vw, 850px);
+}
+dialog::backdrop {
+  background: #0e193cc2;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.title {
+  font-size: clamp(50px, 6vw, 90px);
+}
+.work-title {
+  font-size: clamp(34px, 4vw, 58px);
+}
+.channels a {
+  display: grid;
+  grid-template-columns: 6rem 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 0;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.viewer {
+  width: min(94vw, 1120px);
+  max-height: 94dvh;
+  padding: 0;
+}
+@media (max-width: 760px) {
+  .shell {
+    width: 90%;
+  }
+  .mast {
+    grid-template-columns: 1fr auto;
+    height: auto;
+    font-size: 14px;
+    padding-top: 10px;
+  }
+  .brand {
+    font-size: 28px;
+  }
+  .stamp {
+    height: 40px;
+    width: 40px;
+  }
+  .mast nav {
+    grid-row: 2;
+    grid-column: span 2;
+    justify-content: space-between;
+    padding: 14px 0;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 34px;
+    padding: 38px 0;
+  }
+  .intro h1 {
+    font-size: min(18vw, 6rem);
+  }
+  .copy p {
+    margin: 22px 0;
+    font-size: 17px;
+  }
+  .action {
+    padding: 13px 18px;
+    gap: 16px;
+  }
+  .portrait {
+    align-self: end;
+    width: 79%;
+    max-width: 400px;
+    margin-right: 2%;
+  }
+  .works {
+    grid-auto-columns: 60%;
+    gap: 16px;
+    margin-top: 22px;
+  }
+
+  .portfolio {
+    padding: 24px 0 38px;
+  }
+  .portfolio h2 {
+    font-size: min(9vw, 42px);
+  }
+  .portfolio button[aria-label] {
+    padding: 7px;
+  }
+}
+::selection {
+  background: #b9d1ff;
+  color: #0a2456;
+}
+:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 4px;
+}
+body {
+  caret-color: hsl(var(--primary));
+  font-variant-numeric: tabular-nums;
+}
+.channels a span:first-child {
+  font-size: 14px;
+  color: #425779;
+}
+.channels a span:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+.channels a svg {
+  justify-self: end;
+}
+.channels {
+  border-top: 1px solid hsl(var(--border));
+}
+.contact .copy {
+  width: 92%;
+}
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 52px clamp(20px, 3vw, 58px);
+}
+.art-mount {
+  position: relative;
+  aspect-ratio: 4/5;
+  background: #e1e9f4;
+}
+.art-mount img {
+  padding: 7%;
+  filter: drop-shadow(0 3px 4px #0f24481a);
+}
+.caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 16px;
+}
+.caption h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.caption span {
+  white-space: nowrap;
+}
+.portfolio dialog .caption {
+  padding: 0 12px 10px;
+}
+.portfolio dialog .caption span {
+  white-space: normal;
+}
+.portfolio dialog .caption a {
+  flex-shrink: 0;
+}
+.mast a:not(.brand),
+.mast button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.mast a,
+.line,
+.action,
+.channels a,
+.portfolio button,
+footer a {
+  transition:
+    color 0.16s,
+    background-color 0.16s;
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .intro {
+    padding-inline: 0;
+  }
+  .copy p {
+    font-size: 16px;
+  }
+  .contact .channels a {
+    grid-template-columns: 1fr auto;
+  }
+  .channels a span:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 900px) {
+  .store-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 18px;
+  }
+}
+@media (max-width: 760px) {
+  .mast nav {
+    padding: 0 0 5px;
+  }
+  .contact .copy {
+    width: 100%;
+  }
+  .channels a {
+    grid-template-columns: 1fr auto;
+    gap: 3px;
+    padding: 13px 0;
+  }
+  .channels a span:first-child {
+    grid-column: 1/-1;
+  }
+  .portfolio button[aria-label] {
+    padding: 8px;
+  }
+  .portfolio .works img {
+    aspect-ratio: 4/5;
+  }
+}
+@media (max-width: 600px) {
+  .store-grid {
+    gap: 32px 12px;
+  }
+  .caption {
+    margin-top: 12px;
+  }
+  .listing {
+    display: flex;
+    flex-direction: column;
+  }
+  .listing .caption {
+    flex: 1;
+    grid-template-rows: 1fr auto;
+    display: grid;
+    gap: 6px;
+  }
+  .listing .caption span {
+    font-size: 14px;
+    color: #425779;
+  }
+  .store-grid .listing h2 {
+    font-size: 21px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .works {
+    scroll-behavior: smooth;
+  }
+  .listing img,
+  .channels svg,
+  .action svg,
+  .portfolio button svg {
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  .action:hover svg,
+  .portfolio button[aria-label="Next artwork"]:hover svg {
+    transform: translateX(4px);
+  }
+  .portfolio button[aria-label="Previous artwork"]:hover svg {
+    transform: translateX(-4px);
+  }
+  .channels a:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .listing:hover img {
+    transform: scale(1.045);
+  }
+  dialog[open] {
+    animation: open-art 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  dialog[open]::backdrop,
+  .portfolio dialog img {
+    animation: appear 0.24s ease-out;
+  }
+}
+@keyframes open-art {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
