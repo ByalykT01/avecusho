@@ -2,7 +2,7 @@
 
 import { CardWrapper } from "./card-wrapper";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
+import type * as z from "zod";
 import { useForm } from "react-hook-form";
 import { RegisterSchema } from "~/schemas";
 import { register } from "~/actions/register";
@@ -20,7 +20,7 @@ import { FormError } from "../form-error";
 import { FormSuccess } from "../form-success";
 import { useState, useTransition } from "react";
 
-export function RegistrationForm() {
+export function RegistrationForm({ artwork }: { artwork?: string }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | undefined>("");
   const [success, setSuccess] = useState<string | undefined>("");
@@ -47,8 +47,12 @@ export function RegistrationForm() {
   return (
     <CardWrapper
       headerLabel="Create an account"
-      backButtonLabel="Already have an account?"
-      backButtonHref="/auth/login"
+      backButtonLabel="Already have an account? Log in"
+      backButtonHref={
+        artwork
+          ? `/auth/login?artwork=${encodeURIComponent(artwork)}`
+          : "/auth/login"
+      }
       showSocial
     >
       <Form {...form}>
@@ -64,7 +68,7 @@ export function RegistrationForm() {
                     <Input
                       {...field}
                       disabled={isPending}
-                      placeholder="John Doe"
+                      autoComplete="name"
                     />
                   </FormControl>
                   <FormMessage />
@@ -81,7 +85,7 @@ export function RegistrationForm() {
                     <Input
                       disabled={isPending}
                       {...field}
-                      placeholder="john.doe@example.com"
+                      autoComplete="email"
                       type="email"
                     />
                   </FormControl>
@@ -99,7 +103,8 @@ export function RegistrationForm() {
                     <Input
                       {...field}
                       disabled={isPending}
-                      placeholder="password"
+                      autoComplete="new-password"
+                      placeholder="At least 6 characters"
                       type="password"
                     />
                   </FormControl>

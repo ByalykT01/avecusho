@@ -1,9 +1,13 @@
 import { RegistrationForm } from "~/components/auth/registration-form";
 
-export default function LogInPage() {
+export default function RegisterPage({
+  searchParams,
+}: {
+  searchParams: { artwork?: string };
+}) {
   return (
     <div className="flex w-full flex-col items-center justify-center">
-      <RegistrationForm />
+      <RegistrationForm artwork={searchParams.artwork} />
     </div>
   );
 }

@@ -2,29 +2,21 @@
 
 import type { Item, UserDataProps } from "~/lib/definitions";
 import Image from "next/image";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import {
-  FaUser,
-  FaShoppingBag,
-  FaCalendar,
-  FaMoneyBillWave,
-} from "react-icons/fa";
+import { artworkTitle, price } from "~/lib/catalogue";
+import Link from "next/link";
 import { useCurrentUser } from "hooks/use-current-user";
 import { useEffect, useState } from "react";
 import { LogoutButton } from "../auth/logout-button";
-import { Button } from "../ui/button";
 import Spinner from "../spinner";
-import { redirect, useRouter } from "next/navigation";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default function UserData() {
-  const router = useRouter();
   const user = useCurrentUser() as UserDataProps;
   const [boughtItems, setBoughtItems] = useState<Item[]>([]);
   const [loadingItems, setLoadingItems] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [opacity, setOpacity] = useState(0);
 
   useEffect(() => {
     if (!user) {
@@ -58,7 +50,6 @@ export default function UserData() {
           );
         } finally {
           setLoadingItems(false);
-          setOpacity(1);
         }
       }
     };
@@ -82,155 +73,83 @@ export default function UserData() {
     return sum + (isNaN(price) ? 0 : price);
   }, 0);
 
-  const formatPrice = (price: string) => {
-    const numericPrice = parseFloat(price.replace(/[^\d.-]/g, ""));
-    return isNaN(numericPrice) ? "0.00" : numericPrice.toFixed(2);
-  };
-
   return (
-    <div
-      className="mx-auto max-w-5xl px-4"
-      style={{ opacity, transition: "opacity 0.5s ease-in-out" }}
-    >
-      <Card className="bg-gradient-to-br from-white to-gray-50">
-        <CardHeader className="pb-8">
-          <div className="flex flex-col items-center space-y-6 md:flex-row md:space-x-8 md:space-y-0">
-            <div className="relative ">
-              {user.image ? (
-                <div className="h-32 w-32 overflow-hidden rounded-full ring-4 ring-blue-100">
-                  <Image
-                    src={user.image}
-                    width={128}
-                    height={128}
-                    alt={`${user.name}'s profile picture`}
-                    className="h-full w-full object-cover"
-                  />
+    <>
+      <div className="flex flex-wrap items-center gap-6 border-y py-8">
+        {user.image && (
+          <Image
+            src={user.image}
+            width={90}
+            height={90}
+            alt=""
+            className="h-20 w-20 rounded-full object-cover"
+          />
+        )}
+        <div className="min-w-0 flex-1 break-words">
+          <h2 className="text-xl">{user.name}</h2>
+          <p>{user.email}</p>
+        </div>
+        <div className="flex gap-6">
+          <Link href="/profile/edit" className="line">
+            Edit profile
+          </Link>
+          <LogoutButton>
+            <button className="line">Log out</button>
+          </LogoutButton>
+        </div>
+      </div>
+      <h2 className="work-title my-8">Purchase history</h2>
+      {loadingItems ? (
+        <p role="status">Loading purchases…</p>
+      ) : error ? (
+        <p role="alert">
+          Couldn’t load your purchase history.{" "}
+          <a className="line" href="/profile">
+            Try again
+          </a>
+        </p>
+      ) : !boughtItems.length ? (
+        <Link className="line" href="/store">
+          Browse artworks
+        </Link>
+      ) : (
+        <>
+          <p className="mb-6">
+            {boughtItems.length} purchased · {totalSpent.toFixed(2)} zł total
+          </p>
+          {boughtItems
+            .slice()
+            .sort(
+              (a, b) =>
+                Number(new Date(b.updatedAt ?? 0)) -
+                Number(new Date(a.updatedAt ?? 0)),
+            )
+            .map((item) => (
+              <Link
+                className="flex items-center gap-4 border-t py-4 hover:underline"
+                key={item.id}
+                href={`/items/${item.id}`}
+              >
+                <Image
+                  width={72}
+                  height={90}
+                  className="h-24 w-16 object-contain"
+                  src={item.url}
+                  alt=""
+                />
+                <div className="flex-1">
+                  {artworkTitle(item)}
+                  {item.updatedAt && (
+                    <p className="text-sm">
+                      {new Date(item.updatedAt).toLocaleDateString()}
+                    </p>
+                  )}
                 </div>
-              ) : (
-                <div className="flex  h-32 w-32 items-center justify-center rounded-full bg-blue-100">
-                  <FaUser className="text-4xl text-blue-500" />
-                </div>
-              )}
-            </div>
-            <div className=" text-center md:text-left">
-              <CardTitle className="text-3xl font-bold text-gray-900">
-                {user.name}
-              </CardTitle>
-              <p className="mt-2 text-lg text-gray-600">{user.email}</p>
-              <div className="w-full">
-                <div className="mt-4 justify-center md:justify-start">
-                  <Button
-                    className=" bg-blue-600 w-1/2 hover:bg-blue-700"
-                    onClick={() => router.push("/profile/edit")}
-                  >
-                    Edit Profile
-                  </Button>
-                </div>
-                <LogoutButton>
-                  <Button className="mt-4 bg-blue-600 hover:bg-blue-700">
-                    Sign Out
-                  </Button>
-                </LogoutButton>
-              </div>
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Card className="bg-white">
-              <CardContent className="flex items-center p-6">
-                <FaShoppingBag className="mr-4 text-2xl text-blue-500" />
-                <div>
-                  <p className="text-sm text-gray-500">Total Items</p>
-                  <p className="text-2xl font-bold">{boughtItems.length}</p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="bg-white">
-              <CardContent className="flex items-center p-6">
-                <FaMoneyBillWave className="mr-4 text-2xl text-green-500" />
-                <div>
-                  <p className="text-sm text-gray-500">Total Spent</p>
-                  <p className="text-2xl font-bold">
-                    zł {totalSpent.toFixed(2)}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="bg-white">
-              <CardContent className="flex items-center p-6">
-                <FaCalendar className="mr-4 text-2xl text-purple-500" />
-                <div>
-                  <p className="text-sm text-gray-500">Last Purchase</p>
-                  <p className="text-2xl font-bold">
-                    {boughtItems.length > 0 
-                      ? new Date(boughtItems[0]?.updatedAt).toLocaleDateString()
-                      : "N/A"}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="rounded-lg bg-white p-6 shadow-sm">
-            <h3 className="mb-6 text-xl font-semibold text-gray-900">
-              Purchase History
-            </h3>
-            {loadingItems ? (
-              <div className="flex h-48 items-center justify-center">
-                <Spinner />
-              </div>
-            ) : error ? (
-              <div className="rounded-lg bg-red-50 p-4 text-red-500">
-                <p>{error}</p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-200">
-                      <th className="pb-4 text-left font-semibold text-gray-600">
-                        Item Name
-                      </th>
-                      <th className="pb-4 text-left font-semibold text-gray-600">
-                        Price
-                      </th>
-                      <th className="pb-4 text-left font-semibold text-gray-600">
-                        Purchase Date
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {boughtItems.length > 0 ? (
-                      boughtItems.map((item) => (
-                        <tr key={item.id} className="hover:bg-gray-50">
-                          <td className="py-4">{item.name}</td>
-                          <td className="py-4">zł {formatPrice(item.price)}</td>
-                          <td className="py-4">
-                            {item.updatedAt
-                              ? new Date(item.updatedAt).toLocaleDateString()
-                              : "N/A"}
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td
-                          colSpan={3}
-                          className="py-8 text-center text-gray-500"
-                        >
-                          No purchase history available.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+                {price(item)}
+              </Link>
+            ))}
+        </>
+      )}
+    </>
   );
 }

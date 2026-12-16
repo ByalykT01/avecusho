@@ -39,7 +39,7 @@ export default function AdminPage() {
 
       if (response.ok) {
         toast.success("Item created successfully!");
-        setFormData(null); 
+        setFormData(null);
         setImageUrl("");
       } else {
         toast.error("Operation failed. Please try again.");
@@ -67,7 +67,7 @@ export default function AdminPage() {
               endpoint="imageUploader"
               onClientUploadComplete={(res) => {
                 toast.success("Files uploaded");
-                setImageUrl(res[0].url);
+                if (res[0]) setImageUrl(res[0].url);
               }}
               onUploadError={(error: Error) => {
                 toast.error(`ERROR! ${error.message}`);

@@ -21,13 +21,13 @@ export function CardWrapper({
   showSocial,
 }: CardWrapperProps) {
   return (
-    <Card className="w-[80%] shadow-md md:w-[50%] lg:w-[25%]">
+    <Card className="my-10 w-full max-w-md border-none bg-transparent shadow-none">
       <CardHeader>
         <Header label={headerLabel} />
       </CardHeader>
 
       <CardContent>{children}</CardContent>
-      {showSocial && (
+      {showSocial && process.env.GOOGLE_ENABLED === "true" && (
         <CardFooter>
           <Social />
         </CardFooter>

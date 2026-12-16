@@ -2,7 +2,7 @@
 
 import { CardWrapper } from "./card-wrapper";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
+import type * as z from "zod";
 import { useForm } from "react-hook-form";
 import { LoginSchema } from "~/schemas";
 import { login } from "~/actions/login";
@@ -18,7 +18,6 @@ import {
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { FormError } from "../form-error";
-import { FormSuccess } from "../form-success";
 import { useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 
@@ -29,8 +28,7 @@ export function LoginForm() {
       ? "Email is already in use"
       : "";
   const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | undefined>("");
-  const [success, setSuccess] = useState<string | undefined>("");
+  const [error, setError] = useState<string | undefined>();
 
   const form = useForm<z.infer<typeof LoginSchema>>({
     resolver: zodResolver(LoginSchema),
@@ -41,20 +39,22 @@ export function LoginForm() {
   });
 
   const onSubmit = (values: z.infer<typeof LoginSchema>) => {
-    setError("");
-    setSuccess("");
+    setError(undefined);
     startTransition(async () => {
-      await login(values).then((data) => {
+      await login(values, searchParams.get("artwork")).then((data) => {
         setError(data?.error);
-        setSuccess(data?.success)
       });
     });
   };
   return (
     <CardWrapper
-      headerLabel="Welcome back!"
-      backButtonLabel="Don't have an account?"
-      backButtonHref="/auth/register"
+      headerLabel="Log in"
+      backButtonLabel="Create an account"
+      backButtonHref={
+        searchParams.has("artwork")
+          ? `/auth/register?artwork=${encodeURIComponent(searchParams.get("artwork") ?? "")}`
+          : "/auth/register"
+      }
       showSocial
     >
       <Form {...form}>
@@ -70,7 +70,7 @@ export function LoginForm() {
                     <Input
                       disabled={isPending}
                       {...field}
-                      placeholder="john.doe@example.com"
+                      autoComplete="email"
                       type="email"
                     />
                   </FormControl>
@@ -88,7 +88,7 @@ export function LoginForm() {
                     <Input
                       {...field}
                       disabled={isPending}
-                      placeholder="******"
+                      autoComplete="current-password"
                       type="password"
                     />
                   </FormControl>
@@ -97,10 +97,9 @@ export function LoginForm() {
               )}
             />
           </div>
-          <FormSuccess message={success} />
           <FormError message={error ?? urlError} />
           <Button disabled={isPending} type="submit" className="mt-6 w-full">
-            Login
+            Log in
           </Button>
         </form>
       </Form>

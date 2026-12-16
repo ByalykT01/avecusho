@@ -1,16 +1,10 @@
-"use client";
-
-import { lazy } from "react";
-
-const UserData = lazy(() => import("~/components/profile/user-data"));
-
-export const dynamic = "force-dynamic";
+import UserData from "~/components/profile/user-data";
 
 export default function AccountPage() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center bg-gray-100">
-      <h1 className="text-4xl font-bold text-gray-800 mb-5">My Account</h1>
-        <UserData />
-    </div>
+    <section className="shell max-w-5xl py-12">
+      <h1 className="title mb-10">My account</h1>
+      <UserData />
+    </section>
   );
 }
