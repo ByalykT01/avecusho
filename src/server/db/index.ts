@@ -1,13 +1,20 @@
-import { drizzle } from "drizzle-orm/vercel-postgres";
+import { drizzle as localDrizzle } from "drizzle-orm/node-postgres";
+import { drizzle as vercelDrizzle } from "drizzle-orm/vercel-postgres";
 import { sql } from "@vercel/postgres";
-
+import { Pool } from "pg";
 import * as schema from "./schema";
 
-// NOTE: this client speaks the Neon wire protocol (WebSocket/HTTP) and only
-// accepts Vercel Postgres pooled URLs (or localhost). It cannot connect to a
-// plain PostgreSQL server, so local development needs a Vercel/Neon-backed
-// POSTGRES_URL. The integration suite (tests/integration) runs against plain
-// PostgreSQL in Docker and substitutes a TCP client (drizzle-orm/node-postgres)
-// at this module seam; every query above the transport runs unmocked there.
+const connectionString = process.env.POSTGRES_URL;
+const local =
+  connectionString &&
+  ["localhost", "127.0.0.1", "[::1]"].includes(
+    new URL(connectionString).hostname,
+  );
 
-export const db = drizzle(sql, { schema });
+// Keep a single TCP pool through Next's development reloads.
+const dev = globalThis as typeof globalThis & { auroraPool?: Pool };
+export const db = local
+  ? localDrizzle((dev.auroraPool ??= new Pool({ connectionString })), {
+      schema,
+    })
+  : vercelDrizzle(sql, { schema });

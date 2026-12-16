@@ -51,5 +51,5 @@ docker run -d \
   -e POSTGRES_USER="postgres" \
   -e POSTGRES_PASSWORD="$DB_PASSWORD" \
   -e POSTGRES_DB=aurora \
-  -p "$DB_PORT":5432 \
-  docker.io/postgres && echo "Database container '$DB_CONTAINER_NAME' was successfully created"
+  -p 127.0.0.1:"$DB_PORT":5432 \
+  docker.io/postgres:17-alpine && echo "Database container '$DB_CONTAINER_NAME' was successfully created"

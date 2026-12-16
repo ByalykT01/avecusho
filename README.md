@@ -68,7 +68,7 @@ Prerequisites: Node.js 18+, pnpm 9, a PostgreSQL database, and accounts for Stri
 
    Open http://localhost:3000.
 
-Note on the database connection: the app's database client (`src/server/db`, via `@vercel/postgres`) speaks the Neon wire protocol, so `POSTGRES_URL` must be a Vercel/Neon-compatible URL. A plain local PostgreSQL container is not sufficient for `next dev` — use a Neon/Vercel database or a compatible proxy.
+Local connections to localhost, 127.0.0.1 or ::1 use the PostgreSQL TCP driver. Remote connections use the Vercel/Neon driver. For a local database, set a free port in `.env` and run `./start-database.sh` before migrating. Set `AUTH_SECRET` to a random value for sign-in. On Node 20.6 or newer, run `node --env-file=.env scripts/seed-local.mjs` after migration to load the 16 artworks into an empty local catalogue. The script skips existing catalogues. Without Stripe keys, artwork pages and the cart offer email inquiries.
 
 ## Environment variables
 

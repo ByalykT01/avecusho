@@ -1,4 +1,3 @@
-import authConfig from "auth.config";
 import NextAuth from "next-auth";
 import {
   DEFAULT_LOGIN_REDIRECT,
@@ -7,12 +6,13 @@ import {
   publicRoutes,
 } from "routes";
 
-const compiledPublicRoutes = publicRoutes.map(route => new RegExp(route));
+const compiledPublicRoutes = publicRoutes.map((route) => new RegExp(route));
 const authRoutesSet = new Set(authRoutes);
 
 const MAX_REDIRECTS = 5;
 
-const { auth } = NextAuth(authConfig);
+// Middleware only reads the JWT. Keep database providers in the Node runtime.
+const { auth } = NextAuth({ providers: [] });
 
 export default auth((req) => {
   try {
@@ -28,7 +28,9 @@ export default auth((req) => {
 
     const isLoggedIn = !!req.auth;
     const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
-    const isPublicRoute = compiledPublicRoutes.some(route => route.test(nextUrl.pathname));
+    const isPublicRoute = compiledPublicRoutes.some((route) =>
+      route.test(nextUrl.pathname),
+    );
     const isAuthRoute = authRoutesSet.has(nextUrl.pathname);
 
     if (isApiAuthRoute) {
