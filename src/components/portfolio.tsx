@@ -9,6 +9,19 @@ const works = [22, 27, 24, 18, 25, 20, 30, 26].map(
   (id) => catalogue.find((work) => work.id === id)!,
 );
 
+function ArtworkControls({ change }: { change: (step: number) => void }) {
+  return (
+    <div className="flex gap-2">
+      <button aria-label="Previous artwork" onClick={() => change(-1)}>
+        <ArrowLeft />
+      </button>
+      <button aria-label="Next artwork" onClick={() => change(1)}>
+        <ArrowRight />
+      </button>
+    </div>
+  );
+}
+
 export default function Portfolio() {
   const dialog = useRef<HTMLDialogElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -34,23 +47,11 @@ export default function Portfolio() {
         : row.scrollLeft + step * direction,
     });
   }
-  function controls(change: (step: number) => void) {
-    return (
-      <div className="flex gap-2">
-        <button aria-label="Previous artwork" onClick={() => change(-1)}>
-          <ArrowLeft />
-        </button>
-        <button aria-label="Next artwork" onClick={() => change(1)}>
-          <ArrowRight />
-        </button>
-      </div>
-    );
-  }
   return (
     <section id="works" className="portfolio" aria-label="Selected works">
       <div className="flex items-center justify-between">
         <h2>Selected works</h2>
-        {controls(slide)}
+        <ArtworkControls change={slide} />
       </div>
       <div className="works" ref={strip}>
         {works.map((work, position) => (
@@ -84,7 +85,7 @@ export default function Portfolio() {
         }}
       >
         <div className="flex items-center justify-between pb-3">
-          {controls(move)}
+          <ArtworkControls change={move} />
           <button aria-label="Close" onClick={() => dialog.current?.close()}>
             <X />
           </button>

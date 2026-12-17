@@ -7,11 +7,7 @@ interface LoginButtonProps {
   mode?: "modal" | "redirect";
   asChild?: boolean;
 }
-export function LoginButton({
-  children,
-  mode = "redirect",
-  asChild,
-}: LoginButtonProps) {
+export function LoginButton({ children }: LoginButtonProps) {
   const router = useRouter();
   const onClick = () => {
     router.push("/auth/login");

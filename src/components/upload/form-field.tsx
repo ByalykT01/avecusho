@@ -8,7 +8,6 @@ const FormField: React.FC<FormFieldPropsAdmin> = ({
   name,
   register,
   error,
-  valueAsNumber,
   not_required,
 }) => (
   <div className="form-field">

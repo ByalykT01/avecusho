@@ -104,9 +104,9 @@ export default function UserData() {
       ) : error ? (
         <p role="alert">
           Couldn’t load your purchase history.{" "}
-          <a className="line" href="/profile">
+          <button type="button" className="line" onClick={() => window.location.reload()}>
             Try again
-          </a>
+          </button>
         </p>
       ) : !boughtItems.length ? (
         <Link className="line" href="/store">

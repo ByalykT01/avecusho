@@ -1,4 +1,15 @@
-export const publicRoutes = ["/", "/store", "/contact", "/items/.*"];
+export const publicRoutes = [
+  "/",
+  "/store",
+  "/contact",
+  "/return",
+  "/api/items/allitems",
+  "/api/items/oneitem",
+  "/api/uploadthing",
+  "/ingest",
+];
+
+export const publicRoutePrefixes = ["/items/", "/ingest/"];
 
 export const authRoutes = ["/auth/login", "/auth/register", "/auth/error"];
 

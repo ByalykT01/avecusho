@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Image from "next/image";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { UploadButton } from "~/utils/uploadthing";
@@ -55,10 +55,10 @@ interface FormProps {
 }
 
 const UserForm = ({ onSubmit, defaultValues }: FormProps) => {
-  const [imageUrl, setImageUrl] = useState<string>(defaultValues?.image ?? "");
   const user = useCurrentUser();
 
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -68,16 +68,15 @@ const UserForm = ({ onSubmit, defaultValues }: FormProps) => {
     resolver: zodResolver(UserDataSchema),
     defaultValues,
   });
+  const imageUrl = useWatch({ control, name: "image" });
 
   useEffect(() => {
     if (defaultValues) {
       reset(defaultValues);
-      setImageUrl(defaultValues.image ?? "");
     }
   }, [defaultValues, reset]);
 
   const handleImageUpload = (url: string) => {
-    setImageUrl(url);
     setValue("image", url);
     toast.success("Profile image uploaded successfully");
   };
@@ -87,7 +86,6 @@ const UserForm = ({ onSubmit, defaultValues }: FormProps) => {
       const requestData = {
         ...data,
         userId: user?.id,
-        image: imageUrl,
       };
 
       const response = await fetch("/api/user/edit", {

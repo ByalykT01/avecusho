@@ -1,13 +1,14 @@
 import { RegistrationForm } from "~/components/auth/registration-form";
 
-export default function RegisterPage({
+export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: { artwork?: string };
+  searchParams: Promise<{ artwork?: string }>;
 }) {
+  const { artwork } = await searchParams;
   return (
     <div className="flex w-full flex-col items-center justify-center">
-      <RegistrationForm artwork={searchParams.artwork} />
+      <RegistrationForm artwork={artwork} />
     </div>
   );
 }

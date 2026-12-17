@@ -5,7 +5,6 @@ import { verificationToken } from "~/server/db/schema";
 import { getVerificationTokenByEmail } from "~/server/queries/verification-tokens";
 
 export const generateVerificationToken = async(email: string) => {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-call
   const token = uuidv4();
   const expires = new Date(new Date().getTime() + 3600 * 1000);
   

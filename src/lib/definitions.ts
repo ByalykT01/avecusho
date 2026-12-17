@@ -47,10 +47,11 @@ export interface AllAdditionalUserDataProps extends AdditionalUserDataProps {
 export interface UploadProps {
   name: string;
   price: number;
-  description: string;
+  description?: string;
 }
 
 export interface NewItemProps extends UploadProps {
+  description: string;
   url: string;
 }
 

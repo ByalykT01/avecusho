@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ message: `success, new item - ${newItemId[0]?.insertedId}` }, { status: 200 });
   } catch (e) {
     if (e instanceof z.ZodError) {
-      return NextResponse.json({ errors: e.errors }, { status: 400 });
+      return NextResponse.json({ errors: e.issues }, { status: 400 });
     }
 
     return NextResponse.json({ e }, { status: 500 });

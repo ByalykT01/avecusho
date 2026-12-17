@@ -57,9 +57,9 @@ export default function CartItems({ userId }: { userId: string }) {
     return (
       <p role="alert">
         Couldn’t load your cart.{" "}
-        <a href="/cart" className="line">
+        <button type="button" className="line" onClick={() => window.location.reload()}>
           Try again
-        </a>
+        </button>
       </p>
     );
   if (!items) return <p role="status">Loading cart…</p>;

@@ -1,6 +1,6 @@
 import { ExtendedUserDataSchema } from "~/schemas";
 import { type NextRequest, NextResponse } from "next/server";
-import { ZodError } from "zod";
+import { ZodError, type infer as Infer } from "zod";
 import { upsertUser } from "~/server/queries";
 
 interface ApiSuccessResponse<T> {
@@ -65,13 +65,13 @@ function getHttpStatusFromCode(code: string): number {
 // Main API handler
 export async function POST(
   request: NextRequest
-): Promise<NextResponse<ApiResponse<typeof ExtendedUserDataSchema._type>>> {
+): Promise<NextResponse<ApiResponse<Infer<typeof ExtendedUserDataSchema>>>> {
   try {
     // Parse request body
     const result = ExtendedUserDataSchema.parse(await request.json().catch(() => {
       throw new Error("Invalid JSON");
     }));
-    const resultQuery = await upsertUser(result)
+    await upsertUser(result)
     // Return success response
     return createSuccessResponse(result);
     

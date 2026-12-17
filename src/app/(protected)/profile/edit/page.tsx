@@ -9,12 +9,10 @@ import { useCurrentUser } from "hooks/use-current-user";
 import { redirect } from "next/navigation";
 
 export default function EditPage() {
-  const [formData, setFormData] = useState<AllAdditionalUserDataProps | null>(null);
   const [defaultValues, setDefaultValues] = useState<AllAdditionalUserDataProps | null>(null);
   const user = useCurrentUser() as UserDataProps;
 
   const handleFormSubmit = (data: AllAdditionalUserDataProps) => {
-    setFormData(data);
     console.log("Submitted data:", data);
   };
 

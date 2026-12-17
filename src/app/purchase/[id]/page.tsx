@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import React, { useCallback } from "react";
+import React, { use, useCallback } from "react";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
 import {
   EmbeddedCheckoutProvider,
@@ -21,10 +21,11 @@ interface PaymentSecretResponse {
 }
 
 export default function App({
-  params: { id: itemId },
+  params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
+  const { id: itemId } = use(params);
   const idAsNumber = Number(itemId);
   const userId = useCurrentUser()?.id;
   const currentPath = usePathname();

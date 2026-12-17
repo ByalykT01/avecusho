@@ -1,6 +1,6 @@
 # Avecusho Art Store
 
-Online gallery and store for artist Aurora Khokhliuk: browse artwork, manage a shopping cart, and check out with Stripe. Built with Next.js 14 (App Router), PostgreSQL with Drizzle ORM, and NextAuth.
+Online gallery and store for artist Aurora Khokhliuk: browse artwork, manage a shopping cart, and check out with Stripe. Built with Next.js 16 (App Router), PostgreSQL with Drizzle ORM, and NextAuth.
 
 **Live demo:** https://avecusho.vercel.app
 
@@ -21,7 +21,7 @@ Online gallery and store for artist Aurora Khokhliuk: browse artwork, manage a s
 
 ## Tech stack
 
-- Framework: Next.js 14 (App Router), React 18, TypeScript
+- Framework: Next.js 16 (App Router), React 19, TypeScript
 - Database: PostgreSQL, Drizzle ORM
 - Authentication: NextAuth v5 (Google OAuth, credentials)
 - Payments: Stripe
@@ -31,7 +31,7 @@ Online gallery and store for artist Aurora Khokhliuk: browse artwork, manage a s
 
 ## Getting started
 
-Prerequisites: Node.js 18+, pnpm 9, a PostgreSQL database, and accounts for Stripe, Google OAuth, and UploadThing (only needed for the features that use them).
+Prerequisites: Node.js 24 LTS (Node.js 20.19+ and 22.12+ also work on their respective release lines), pnpm 9, a PostgreSQL database, and accounts for Stripe, Google OAuth, and UploadThing (only needed for the features that use them).
 
 1. Clone the repository:
 

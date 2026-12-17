@@ -1,6 +1,6 @@
 "use server";
 
-import * as z from "zod";
+import type * as z from "zod";
 import { generateVerificationToken } from "~/lib/tokens";
 import { RegisterSchema } from "~/schemas";
 import { db } from "~/server/db";
@@ -32,11 +32,11 @@ export async function register(values: z.infer<typeof RegisterSchema>) {
       id: users.id,
     });
 
-  if (!newUser ?? !newUser[0] ?? !newUser[0].id) {
+  if (!newUser[0]?.id) {
     return { error: "Error creating user!" };
   }
 
-  const verificationToken = await generateVerificationToken(email)
+  await generateVerificationToken(email)
 
   //  return { success: "Confirmation email sent!" };
 

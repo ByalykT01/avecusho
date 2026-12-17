@@ -7,6 +7,10 @@ import { artworkAlt } from "~/lib/catalogue";
 import FullItemText from "./item-page-text";
 
 export default function FullItemImageView({ id }: { id: number }) {
+  return <ArtworkDetails key={id} id={id} />;
+}
+
+function ArtworkDetails({ id }: { id: number }) {
   const [item, setItem] = useState<Item | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -25,7 +29,6 @@ export default function FullItemImageView({ id }: { id: number }) {
         if (active) setFailed(true);
       }
     }
-    setFailed(false);
     void load();
     return () => {
       active = false;
